@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       apk_url:
-        description: "Expo APK 주소 (https://expo.dev/artifacts/eas/....apk)"
+        description: "APK 주소 (Expo 빌드 또는 marathon-finder 릴리스의 42195.apk)"
         required: true
       version:
         description: "앱 버전 (예: 1.2.0)"
@@ -28,7 +28,8 @@ jobs:
         run: |
           case "$URL" in
             https://expo.dev/artifacts/eas/*.apk) ;;
-            *) echo "::error::Expo APK 주소가 아닙니다: $URL"; exit 1 ;;
+            https://github.com/ckdgus0301/marathon-finder/releases/download/*/42195.apk) ;;
+            *) echo "::error::허용된 APK 주소가 아닙니다: $URL"; exit 1 ;;
           esac
           echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::버전 형식 오류: $VER"; exit 1; }
 
