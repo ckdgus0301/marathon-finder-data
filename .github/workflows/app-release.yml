@@ -1,0 +1,60 @@
+# '42.195' 앱 APK를 공유용 고정 링크로 올린다.
+#   https://github.com/ckdgus0301/marathon-finder-data/releases/latest/download/42195.apk
+# apk_url: Expo 빌드 결과 APK 주소 (marathon-finder 저장소의 '최신 APK 가져오기' 실행 기록에 나옴)
+
+name: 앱 APK 공유 링크 올리기
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "Expo APK 주소 (https://expo.dev/artifacts/eas/....apk)"
+        required: true
+      version:
+        description: "앱 버전 (예: 1.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 주소 확인
+        env:
+          URL: ${{ inputs.apk_url }}
+          VER: ${{ inputs.version }}
+        run: |
+          case "$URL" in
+            https://expo.dev/artifacts/eas/*.apk) ;;
+            *) echo "::error::Expo APK 주소가 아닙니다: $URL"; exit 1 ;;
+          esac
+          echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::버전 형식 오류: $VER"; exit 1; }
+
+      - name: APK 내려받기
+        env:
+          URL: ${{ inputs.apk_url }}
+        run: |
+          curl -fsSL "$URL" -o 42195.apk
+          unzip -l 42195.apk AndroidManifest.xml > /dev/null || { echo "::error::APK 파일이 아닙니다"; exit 1; }
+          ls -l 42195.apk
+
+      - name: 릴리스 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ inputs.version }}
+        run: |
+          TAG="app-v$VER"
+          NOTES=$(printf '%s\n' \
+            "42.195 (전국 마라톤 대회 앱) v$VER — 안드로이드 전용, 비상업 개인 앱" \
+            "" \
+            "설치: 아래 42195.apk 를 받아 설치하세요." \
+            "카카오톡에서 열었다면 오른쪽 위 ⋮ → '다른 브라우저로 열기' 후 받으세요." \
+            "아이폰에서는 설치할 수 없습니다.")
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" 42195.apk --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" 42195.apk -R "$GITHUB_REPOSITORY" --title "42.195 앱 v$VER" --notes "$NOTES" --latest
+          fi
+          echo "공유 링크: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/42195.apk" >> "$GITHUB_STEP_SUMMARY"
