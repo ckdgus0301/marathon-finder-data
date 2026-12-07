@@ -18,7 +18,7 @@ const SEED = path.join(ROOT, 'seed');
 const OUT = path.join(ROOT, 'races.json');
 const CACHE = path.join(ROOT, '.cache');
 const BASE = 'https://maramoa.run';
-const UA = 'Mozilla/5.0 (compatible; marathon-finder-databuild/1.0)';
+const UA = 'marathon-finder-databuild/1.1 (non-commercial; +https://github.com/ckdgus0301/marathon-finder-data)';
 const DELAY_MS = 1000;
 const CACHE_MAX_AGE_MS = 12 * 3600e3;
 const MONTHS_AHEAD = 12;
@@ -135,9 +135,12 @@ function parseRace(html) {
   const head = body.indexOf('주최|');
   if (head >= 0 && noteIdx > head) {
     const notes = body.slice(head, noteIdx).split('|').slice(2).join(' ').trim();
-    if (notes) info.notes = notes.slice(0, 400);
+    if (notes) info.notes = notes.slice(0, 600);
   }
-  const fee = (info.notes ?? '').match(
+  // 대회 소개 글(창작 문장)은 저장·배포하지 않고 참가비만 뽑아 쓴다
+  const notesText = info.notes ?? '';
+  delete info.notes;
+  const fee = notesText.match(
     /참가비\s*[:：]?\s*((?:(?!입금|계좌|예금주|접수|문의|※|기념품|환불)[\s\S]){0,90})/,
   );
   if (fee) {
