@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- maximum-scale=1: 아이폰에서 입력칸을 누를 때 화면이 저절로 확대되지 않게 한다 (손가락 확대는 그대로 됨) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <title>42.195</title>
+
+    <!-- 아이폰 홈 화면 앱: 주소창 없이 전체 화면으로 실행 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="42.195" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="apple-touch-icon" href="/marathon-finder-data/app/apple-touch-icon.png" />
+    <link rel="manifest" href="/marathon-finder-data/app/manifest.json" />
+
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <style>
+      /* 앱처럼: 화면 전체가 튕기지 않게, 누를 때 회색 번쩍임 없이 */
+      html,
+      body {
+        background-color: #f4f6f9;
+        overscroll-behavior: none;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      input:focus,
+      textarea:focus {
+        outline: none;
+      }
+    </style>
+  <meta name="theme-color" content="#F4F6F9">
+<meta name="description" content="전국 마라톤 대회 일정·접수·지도와 러닝 계산기">
+<link rel="icon" href="/marathon-finder-data/app/favicon.ico"/></head>
+
+  <body>
+    <noscript>자바스크립트를 켜야 앱을 쓸 수 있어요.</noscript>
+    <div id="root"></div>
+  <script src="/marathon-finder-data/app/_expo/static/js/web/__expo-metro-runtime-852cfd124ba251ce4afb9a697cab0118.js" defer></script><script src="/marathon-finder-data/app/_expo/static/js/web/__common-49a5e325fb11653ba310a45da522c9e8.js" defer></script><script src="/marathon-finder-data/app/_expo/static/js/web/index-a393e9830163da51d40ee4bea8b07c6b.js" defer></script>
+</body>
+</html>

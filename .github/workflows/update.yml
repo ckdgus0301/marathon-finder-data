@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# 새 영상 목록 갱신(feeds.yml)과 같은 순번으로 돌려 커밋이 서로 부딪히지 않게 한다
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -24,4 +29,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add races.json
           git diff --cached --quiet || git commit -m "데이터 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          git pull --rebase
           git push

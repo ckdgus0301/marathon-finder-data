@@ -1,0 +1,33 @@
+name: 새 영상 목록 갱신 (웹앱용)
+
+on:
+  schedule:
+    - cron: '7,37 * * * *' # 30분마다
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node feeds.mjs
+      - name: 변경 사항 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos.json
+          git diff --cached --quiet && exit 0
+          git commit -m "새 영상 목록 갱신"
+          git pull --rebase
+          git push

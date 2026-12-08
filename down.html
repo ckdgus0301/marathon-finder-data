@@ -24,10 +24,11 @@
   <div class="logo">42.195</div>
   <h1>전국 마라톤 앱 받기</h1>
   <p id="msg">삼성 인터넷이 열리면서 앱 파일(42195.apk) 다운로드가 시작돼요.</p>
-  <div class="ios" id="ios">아이폰에서는 설치할 수 없어요. 안드로이드 폰에서 이 링크를 열어 주세요.</div>
+  <div class="ios" id="ios">아이폰은 <b>웹앱</b>으로 쓸 수 있어요.<br><b>사파리</b>에서 아래 버튼을 누르고 <b>공유 → 홈 화면에 추가</b>를 하면 앱처럼 쓸 수 있어요.<br>카카오톡 안에서 열렸다면 메뉴에서 사파리로 열어 주세요.</div>
+  <a class="btn main" id="iosapp" href="./app/" style="display:none;margin-top:12px">아이폰용 웹앱 열기</a>
   <a class="btn main" id="sb" href="#">삼성 인터넷으로 받기</a>
   <a class="btn sub" id="direct" href="#">이 브라우저에서 바로 받기</a>
-  <small>다운로드가 끝나면 화면 위 <b>다운로드 완료 알림</b>을 눌러 설치하세요.<br>
+  <small id="apkhelp">다운로드가 끝나면 화면 위 <b>다운로드 완료 알림</b>을 눌러 설치하세요.<br>
   '출처를 알 수 없는 앱' 안내가 나오면 <b>설정 → 이 출처 허용</b>을 켜 주세요.</small>
   <small style="text-align:left;background:#fff;border-radius:10px;padding:12px;margin-top:16px">
   🔒 <b>개인정보 안내</b><br>
@@ -51,6 +52,8 @@
     document.getElementById("ios").style.display = "block";
     document.getElementById("msg").style.display = "none";
     sb.style.display = "none"; direct.style.display = "none";
+    document.getElementById("iosapp").style.display = "block";
+    document.getElementById("apkhelp").style.display = "none";
     return;
   }
   if (/SamsungBrowser/i.test(ua)) {
