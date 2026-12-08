@@ -1,0 +1,4 @@
+{
+  "about": "접수 시작 시각(time)과 추가 접수 기간(start·end) 보정. name은 대회 이름 일부, date는 대회일(선택). 매일 빌드 때 races.json에 반영된다.",
+  "items": []
+}

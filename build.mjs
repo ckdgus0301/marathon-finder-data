@@ -251,6 +251,30 @@ for (const c of calendar) {
 }
 domestic.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, 'ko'));
 
+// 접수 시각·추가 접수: seed/regtimes.json 의 항목을 대회 이름(일부)·날짜로 찾아 덮어쓴다
+//   { "items": [ { "name": "서울마라톤", "date": "2027-03-15", "time": "10:00", "start": "...", "end": "..." } ] }
+//   time: 접수 시작 시각(앱의 10분 전·정각 알림), start/end: 추가 접수 기간(앱이 '추가 접수 열림'으로 알림)
+let regFixed = 0;
+try {
+  const { items = [] } = JSON.parse(await readFile(path.join(SEED, 'regtimes.json'), 'utf8'));
+  for (const it of items) {
+    if (!it?.name) continue;
+    for (const e of domestic) {
+      if (!e.name.includes(it.name) || (it.date && e.date !== it.date)) continue;
+      const reg = { ...(e.registration ?? {}) };
+      if (/^\d{4}-\d{2}-\d{2}$/.test(it.start ?? '')) reg.start = it.start;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(it.end ?? '')) reg.end = it.end;
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(it.time ?? '')) reg.time = it.time;
+      if (reg.start && reg.end) {
+        e.registration = reg;
+        regFixed++;
+      }
+    }
+  }
+} catch (err) {
+  if (err.code !== 'ENOENT') console.warn('regtimes.json 읽기 실패', err.message);
+}
+
 const out = {
   updated: kstNow().slice(0, 16).replace('T', ' '),
   sources: [...(data.sources ?? [])],
@@ -262,5 +286,5 @@ await writeFile(OUT, JSON.stringify(out));
 const up = domestic.filter((e) => e.date >= today);
 const s = (k) => up.filter((e) => e[k]).length;
 console.log(
-  `다가오는 국내 ${up.length}개 (기존 보강 ${matched} · 새로 추가 ${added}) · 장소 ${s('location')} · 접수기간 ${s('registration')} · 홈페이지 ${s('homepage')} · 참가비 ${s('fee')}`,
+  `다가오는 국내 ${up.length}개 (기존 보강 ${matched} · 새로 추가 ${added}) · 장소 ${s('location')} · 접수기간 ${s('registration')} · 홈페이지 ${s('homepage')} · 참가비 ${s('fee')} · 접수시각 보정 ${regFixed}`,
 );
