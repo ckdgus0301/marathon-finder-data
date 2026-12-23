@@ -22,6 +22,10 @@ const UA = 'marathon-finder-databuild/1.1 (non-commercial; +https://github.com/c
 const DELAY_MS = 1000;
 const CACHE_MAX_AGE_MS = 12 * 3600e3;
 const MONTHS_AHEAD = 12;
+const TIMEOUT_MS = 20_000; // 응답을 기다리는 시간
+const TRIES = 2; // 접속 실패 때 시도 횟수
+const DOWN_LIMIT = 6; // 연달아 이만큼 실패하면 사이트 장애로 본다
+let downCount = 0;
 const REGIONS = new Set([
   '서울', '경기', '인천', '강원', '충북', '충남', '대전', '세종', '전북',
   '전남', '광주', '경북', '경남', '대구', '울산', '부산', '제주',
@@ -44,12 +48,31 @@ async function fetchCached(url) {
   const file = path.join(CACHE, url.replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/gi, '_') + '.html');
   if (existsSync(file) && Date.now() - (await stat(file)).mtimeMs < CACHE_MAX_AGE_MS)
     return readFile(file, 'utf8');
-  await sleep(DELAY_MS);
-  const res = await fetch(url, { headers: { 'User-Agent': UA } });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  const html = await res.text();
-  await writeFile(file, html);
-  return html;
+  let last;
+  for (let i = 0; i < TRIES; i++) {
+    // 사이트가 통째로 멈췄으면 남은 주소를 하나씩 기다리지 않는다 (작업 제한 시간 20분을 넘기지 않게)
+    if (downCount >= DOWN_LIMIT) throw new Error(`접속 장애로 건너뜀 ${url}`);
+    await sleep(DELAY_MS * (i * 3 + 1));
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      if (res.ok) {
+        const html = await res.text();
+        downCount = 0;
+        await writeFile(file, html);
+        return html;
+      }
+      last = new Error(`${res.status} ${url}`);
+      if (res.status < 500 && res.status !== 429) {
+        downCount = 0;
+        throw Object.assign(last, { final: true }); // 없는 주소(404) 등은 다시 해도 같다
+      }
+    } catch (err) {
+      if (err.final) throw err;
+      last = err;
+    }
+    downCount++;
+  }
+  throw last;
 }
 
 // ---- 이름 유사도 ----
@@ -186,11 +209,13 @@ for (let i = 0, d = new Date(`${today.slice(0, 7)}-01T00:00:00Z`); i < MONTHS_AH
 }
 const calendar = [];
 let calendarFail = 0;
+const failedMonths = new Set();
 for (const ym of months) {
   try {
     calendar.push(...(await loadCalendar(ym)));
   } catch (err) {
     calendarFail++;
+    failedMonths.add(ym);
     console.warn('캘린더 실패', ym, err.message);
   }
 }
@@ -198,6 +223,24 @@ console.log(`마라모아 캘린더 ${months.length}개월, 대회 ${calendar.le
 if (calendarFail === months.length) {
   console.error('마라모아에 접속하지 못해 갱신을 중단합니다 (기존 races.json 유지).');
   process.exit(1);
+}
+
+// 일부만 읽지 못한 날에도 어제까지 있던 대회·상세 정보가 사라지지 않게, 지난 races.json의 내용을 이어 쓴다
+let prev = [];
+try {
+  prev = JSON.parse(await readFile(OUT, 'utf8')).domestic ?? [];
+} catch (err) {
+  console.warn('지난 races.json 읽기 실패', err.message);
+}
+const prevByRef = new Map(prev.filter((e) => e.ref).map((e) => [e.ref, e]));
+const KEEP = ['location', 'geo', 'organizer', 'registration', 'homepage', 'fee', 'ref'];
+let kept = 0;
+/** 지난 상세 정보를 이 대회에 채운다 */
+function keepInfo(e, old) {
+  for (const k of KEEP) if (old[k] !== undefined && e[k] === undefined) e[k] = old[k];
+  if (old.cancelled) e.cancelled = true;
+  if (!e.src?.includes('M')) e.src = [...(e.src ?? []), 'M'];
+  kept++;
 }
 
 // 기본 목록 대회 ↔ 마라모아 대회 연결
@@ -218,7 +261,18 @@ for (const e of upcoming) {
     matched++;
   } catch (err) {
     console.warn('상세 실패', e.name, err.message);
+    const old = prevByRef.get(`${BASE}/race/${best.c.id}`);
+    if (old && old.date === e.date) keepInfo(e, old);
+    if (best.c.cancelled) e.cancelled = true;
   }
+}
+// 캘린더를 못 읽은 달: 기본 목록 대회의 지난 상세 정보를 그대로 둔다
+for (const e of upcoming) {
+  if (e.ref || !failedMonths.has(e.date.slice(0, 7))) continue;
+  const old = prev.find((p) => p.ref && p.date === e.date && p.name === e.name);
+  if (!old) continue;
+  keepInfo(e, old);
+  used.add(old.ref.split('/').pop());
 }
 
 // 기본 목록에 없는 새 대회 추가
@@ -247,8 +301,22 @@ for (const c of calendar) {
     added++;
   } catch (err) {
     console.warn('상세 실패', c.name, err.message);
+    const old = prevByRef.get(`${BASE}/race/${c.id}`);
+    if (old && old.date === c.date) {
+      domestic.push({ ...old, ...(c.cancelled ? { cancelled: true } : {}) });
+      used.add(c.id);
+      kept++;
+    }
   }
 }
+// 캘린더를 못 읽은 달: 마라모아에서 추가했던 대회도 그대로 둔다
+for (const p of prev) {
+  if (!p.ref || p.date < today || !failedMonths.has(p.date.slice(0, 7)) || used.has(p.ref.split('/').pop())) continue;
+  if (domestic.some((e) => e.date === p.date && similarity(e.name, p.name) >= 0.45)) continue;
+  domestic.push(p);
+  kept++;
+}
+if (kept) console.log(`접속 실패로 지난 자료를 이어 쓴 대회 ${kept}개`);
 domestic.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, 'ko'));
 
 // 접수 시각·추가 접수: seed/regtimes.json 의 항목을 대회 이름(일부)·날짜로 찾아 덮어쓴다
