@@ -1,22 +1,22 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-31",
   "headline": {
-    "title": "새해 첫 달, 겨울 대회가 이어져요",
-    "body": "1월 10일 여수해양마라톤, 1월 22일 JEJU 4FULL, 1월 23일 서울 북극곰 마라톤이 열려요. 접수 기간과 일정은 대회마다 다르니 공식 홈페이지에서 확인하세요."
+    "title": "새해 첫날부터 겨울 대회가 이어져요",
+    "body": "1월 1일 서울 새해일출런, 1월 10일 여수해양마라톤, 1월 23일 서울 북극곰 마라톤이 열려요. 새해일출런은 접수가 12월 8일에 끝났으니 다른 대회는 공식 홈페이지에서 접수 기간을 확인하세요."
   },
   "trends": [
     {
       "tag": "대회",
       "title": "2027년 1월 대회 일정 한눈에",
-      "summary": "1월 10일 여수해양마라톤(풀·하프·10km·5km), 1월 23일 서울 북극곰 마라톤(하프·10km·5km)이 열려요. 접수 기간은 대회별 공식 안내를 확인하세요.",
+      "summary": "1월 3일 전국새해알몸마라톤(대구), 1월 10일 여수해양마라톤(풀·하프·10km·5km), 1월 22일 JEJU 4FULL(제주)이 열려요. 접수 기간은 대회별 공식 안내를 확인하세요.",
       "url": "https://runningwikii.com/entry/2027-marathon-schedule-january/",
       "source": "러닝위키"
     },
     {
       "tag": "러닝화",
-      "title": "나이키 Gyakusou 컬렉션, 5년 만에 돌아와",
-      "summary": "추운 날씨 러닝용 의류와 알파플라이 4 SP, 보메로 플러스 SP로 구성돼요. 12월 11일부터 NIKE.COM과 SNKRS, 일부 매장에서 구매할 수 있다고 합니다.",
-      "url": "https://about.nike.com/ko/newsroom/releases/gyakusou",
+      "title": "나이키 에이펙스, 2027년 1월 판매 시작",
+      "summary": "마라톤 레이싱화로, 알파플라이 3보다 약 10% 가볍다고 나이키가 밝혔어요. 2027년 1월부터 NIKE.COM과 일부 매장에서 구매할 수 있습니다.",
+      "url": "https://about.nike.com/ko/newsroom/releases/introducing-nike-apex-the-next-leap-in-marathon-speed",
       "source": "나이키 뉴스룸"
     },
     {
@@ -35,10 +35,10 @@
     },
     {
       "tag": "영상",
-      "title": "엘리트 훈련 따라가기만 해도 PB 갱신",
-      "summary": "262wave 채널이 12월 23일 올린 영천시청 엘리트 훈련 영상이에요. 이 채널 최근 영상 중 조회수가 가장 높은 편입니다.",
-      "url": "https://www.youtube.com/watch?v=aPbhYx2WK1M",
-      "source": "262wave"
+      "title": "마일리지에 대한 가장 큰 착각",
+      "summary": "러너임바 채널이 12월 29일 올린 영상이에요. 이 채널 최근 영상 중 조회수가 높은 편입니다.",
+      "url": "https://www.youtube.com/watch?v=uly-BUzQpYM",
+      "source": "러너임바"
     }
   ]
 }
